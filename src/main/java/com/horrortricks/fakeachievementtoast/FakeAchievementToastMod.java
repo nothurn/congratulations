@@ -5,6 +5,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig.Type;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import org.slf4j.Logger;
 
 @Mod("fakeachievementtoast")
@@ -13,7 +14,15 @@ public class FakeAchievementToastMod {
    private static final Logger LOGGER = LogUtils.getLogger();
 
    public FakeAchievementToastMod(IEventBus modEventBus, ModContainer modContainer) {
-      modContainer.registerConfig(Type.CLIENT, FakeAchievementToastConfig.SPEC);
+      modEventBus.addListener(FakeAchievementToastNetworking::onRegisterPayloadHandlers);
+      modEventBus.addListener(FakeAchievementToastMod::onConfigLoad);
+      modContainer.registerConfig(Type.COMMON, FakeAchievementToastConfig.SPEC);
       LOGGER.info("Fake Achievement Toast initialized.");
+   }
+
+   private static void onConfigLoad(ModConfigEvent.Loading event) {
+      if (event.getConfig().getSpec() == FakeAchievementToastConfig.SPEC) {
+         FakeAchievementToastConfig.migrateLegacyDefaultsIfNeeded();
+      }
    }
 }
